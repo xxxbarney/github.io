@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes" />
+  <title>Рядом — поддержка при ПТСР</title>
+  <!-- Google Material Symbols + шрифт Inter (оптимизированы для мобильных) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0,1" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #eef2f8;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      margin: 0;
+      padding-bottom: 80px;
+      line-height: 1.4;
+    }
+
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #f9fbfe;
+      min-height: 100vh;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .mobile-header {
+      background: rgba(255, 255, 255, 0.98);
+      padding: 20px 20px 12px 20px;
+      border-bottom: 1px solid #eef2f8;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .mobile-header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .mobile-header p {
+      font-size: 14px;
+      color: #5b6e8c;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 500px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 16px 22px;
+      border-top: 1px solid #e9edf2;
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      transition: 0.2s;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .nav-item span:first-child {
+      font-size: 26px;
+    }
+
+    .nav-item.active {
+      color: #4f46e5;
+    }
+
+    .content {
+      padding: 20px 18px 40px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    /* ========= ГЛАВНЫЙ РАЗДЕЛ — УВЕЛИЧЕННЫЕ КАРТОЧКИ ========= */
+    .grid-symptoms {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* новая карточка с просторным дизайном */
+    .symptom-card {
+      background: white;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
+      border: 1px solid #eef2ff;
+      transition: all 0.2s;
+    }
+
+    .symptom-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 24px 22px 18px 22px;
+      font-weight: 700;
+      font-size: 22px;
+      background: white;
+      cursor: pointer;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .symptom-header .material-symbols-outlined {
+      color: #4f46e5;
+      font-size: 32px;
+      background: #f0f3fe;
+      padding: 8px;
+      border-radius: 60px;
+    }
+
+    .symptom-content {
+      display: none;
+      padding: 6px 22px 28px 22px;
+      border-top: 1px solid #eff3f8;
+      color: #1e293b;
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .symptom-card.open .symptom-content {
+      display: block;
+    }
+
+    /* улучшенные списки внутри карточек */
+    .symptom-content ul, .symptom-content ol {
+      margin: 12px 0 8px 20px;
+    }
+
+    .symptom-content li {
+      margin-bottom: 12px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .symptom-content p {
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .symptom-content strong {
+      font-weight: 600;
+      color: #0f172a;
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    /* остальные стили (упражнения, дневник, награды) без изменений, но с адаптивом */
+    .card {
+      background: white;
+      border-radius: 28px;
+      margin-bottom: 18px;
+      border: 1px solid #edf2f9;
+    }
+
+    .exercise-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 8px;
+    }
+
+    .exercise-card {
+      background: white;
+      border-radius: 32px;
+      padding: 22px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+      border: 1px solid #eef2ff;
+    }
+
+    .exercise-title {
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge-time {
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 40px;
+    }
+
+    .exercise-steps {
+      margin: 16px 0 16px;
+      padding-left: 22px;
+      font-size: 15px;
+      color: #2c3e50;
+    }
+
+    .exercise-steps li {
+      margin-bottom: 10px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 14px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .fav-btn, .complete-exercise-btn {
+      border: none;
+      padding: 10px 22px;
+      border-radius: 60px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #1e293b;
+      transition: 0.2s;
+    }
+
+    .fav-btn.active {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .complete-exercise-btn {
+      background: #dff1ef;
+      color: #0f5c4b;
+    }
+
+    .complete-exercise-btn.disabled {
+      opacity: 0.6;
+      cursor: default;
+      background: #e2e8f0;
+    }
+
+    .diary-card {
+      background: white;
+      border-radius: 36px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+      border: 1px solid #edf2f8;
+    }
+
+    .emotion-selector {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .emotion-chip {
+      background: #f1f5f9;
+      padding: 10px 20px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .emotion-chip.selected {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #1e1b4b;
+      font-weight: 500;
+    }
+
+    .prev-entries {
+      margin-top: 26px;
+      border-top: 1px solid #eef2f8;
+      padding-top: 22px;
+    }
+
+    .entry-item {
+      background: #fafcff;
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-left: 5px solid #a5b4fc;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .entry-date {
+      font-weight: 700;
+      color: #4f46e5;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .delete-entry {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: 0.2s;
+    }
+
+    .delete-entry:hover {
+      color: #ef4444;
+    }
+
+    .save-btn {
+      background: #4f46e5;
+      border: none;
+      padding: 14px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      width: 100%;
+      margin-top: 16px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .reward-box {
+      background: linear-gradient(120deg, #ecfdf5, #d9f0ec);
+      border-radius: 36px;
+      padding: 24px 22px;
+      margin: 24px 0 28px;
+    }
+
+    .streak-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin: 12px 0 8px;
+    }
+
+    .today-counter {
+      background: #4f46e510;
+      border-radius: 40px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4f46e5;
+    }
+
+    .contacts-box {
+      background: white;
+      border-radius: 36px;
+      padding: 28px 24px;
+    }
+
+    .fav-tag {
+      background: #f1f5f9;
+      padding: 8px 18px;
+      border-radius: 60px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 8px;
+      margin-bottom: 10px;
+    }
+
+    .remove-fav {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #64748b;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 28px 0 20px;
+    }
+
+    textarea {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .intro {
+      background: #eef2ff;
+      border-radius: 28px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    button {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="mobile-header">
+    <h1>рядом</h1>
+    <p>инструменты для самопомощи при ПТСР</p>
+  </div>
+
+  <div class="content">
+    <!-- ОСНОВНОЙ РАЗДЕЛ: карточки симптомов с увеличенным пространством и воздухом -->
+    <section id="mainSection" class="section active">
+      <div class="intro" style="background:#f0f2fe; border-radius: 28px; padding: 20px;">
+        📘 В этом разделе ты найдёшь информацию о возможных состояниях, советы о помощи и рекомендации, как не навредить себе и другим.
+      </div>
+      <div class="grid-symptoms" id="symptomsGrid"></div>
+    </section>
+
+    <!-- Раздел упражнений -->
+    <section id="exercisesSection" class="section">
+      <div class="intro" style="background:#fff0e7;">
+        🧘 В этом разделе ты найдешь упражнения, которые помогут справиться с различными состояниями и возможными последствиями твоего пережитого опыта.
+      </div>
+
+      <div class="diary-card">
+        <h3 style="display: flex; gap: 12px; align-items: center; font-size: 22px; margin-bottom: 12px;"><span class="material-symbols-outlined">mood</span> Дневник настроения</h3>
+        <p style="margin-bottom: 8px;">Опиши своё состояние сегодня:</p>
+        <div class="emotion-selector" id="emotionSelector"></div>
+        <textarea id="diaryText" rows="3" placeholder="Напиши, что ты чувствуешь…" style="width:100%; border-radius: 28px; border:1px solid #e2e8f0; padding: 16px; font-family:inherit; font-size:15px;"></textarea>
+        <button class="save-btn" id="saveDiaryBtn">📔 Сохранить запись</button>
+        <div id="diaryMessage" style="margin-top: 10px; font-size:13px; color:#059669;"></div>
+        
+        <div class="prev-entries">
+          <strong style="display: flex; gap: 6px; font-size: 18px;"><span class="material-symbols-outlined">history</span> Прошлые записи</strong>
+          <div id="entriesList" style="margin-top: 18px;"></div>
+        </div>
+      </div>
+
+      <div class="reward-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+          <h3 style="display: flex; gap: 8px; font-size: 20px;"><span class="material-symbols-outlined">local_fire_department</span> Поощрение за регулярность</h3>
+          <div class="today-counter" id="todayCounter">📋 Сегодня: 0/8</div>
+        </div>
+        <p style="margin-top: 12px;">Постарайся выполнять хотя бы одно упражнение в день.</p>
+        <div class="streak-stats">
+          <div class="streak" id="streakText" style="font-size: 24px; font-weight: 800;">Серия: 0 дней</div>
+        </div>
+        <div id="rewardMessage" style="font-weight: 500; margin-top: 10px;"></div>
+      </div>
+
+      <div style="margin: 20px 0 16px;">
+        <h3 style="display: flex; gap: 10px; font-size: 20px;"><span class="material-symbols-outlined">star</span> Избранные упражнения</h3>
+        <div id="favoritesContainer" style="margin-bottom: 20px;"></div>
+      </div>
+
+      <div class="exercise-grid" id="exercisesList"></div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contactsSection" class="section">
+      <div class="contacts-box">
+        <h2 style="font-size: 26px; display: flex; gap: 10px;"><span class="material-symbols-outlined">support_agent</span> Контакты помощи</h2>
+        <br>
+        <p><strong>Психологическая поддержка Министерства обороны РФ:</strong><br>8 800 550-67-98</p>
+        <br>
+        <p><strong>Портал психологической и социальной помощи:</strong><br><a href="https://своиродные.рф/" target="_blank">https://своиродные.рф/</a><br>Онлайн-портал с ресурсами, консультациями и поддержкой для ветеранов и их семей.</p>
+        <hr style="margin: 24px 0; border-color:#edf2f7;">
+        <p>📞 Круглосуточная экстренная психологическая помощь: <strong>+7 495 989-50-50</strong></p>
+      </div>
+      <footer>Обращение за помощью — это сила, а не слабость.</footer>
+    </section>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" data-tab="mainSection"><span class="material-symbols-outlined">home</span><span>Главная</span></button>
+    <button class="nav-item" data-tab="exercisesSection"><span class="material-symbols-outlined">self_improvement</span><span>Упражнения</span></button>
+    <button class="nav-item" data-tab="contactsSection"><span class="material-symbols-outlined">contact_support</span><span>Помощь</span></button>
+  </div>
+</div>
+
+<script>
+  // Полные данные симптомов (оригинальные тексты, сохраненная структура)
+  const symptomsData = [
+    { id: "guilt", icon: "sentiment_very_dissatisfied", title: "Вина", content: `<p>Чувство вины — одно из самых тяжёлых переживаний при ПТСР. Ты можешь думать, что мог сделать что-то иначе, что виновен в произошедшем, или что не заслуживаешь помощи. Вина при ПТСР — это не настоящая вина. Это симптом травмы, способ мозга пытаться обрести контроль над ситуацией, которую невозможно было контролировать.</p><br><strong>Советы и рекомендации:</strong><ul><li>Признай, что это нормальная реакция на травму — многие люди, пережившие похожее, чувствуют то же самое</li><li>Поговори о своих чувствах с кем-то, кому доверяешь — вслух вина часто выглядит иначе</li><li>Задай себе вопрос: "Обвинил бы я так же другого человека в точно такой же ситуации?"</li><li>Напоминай себе: ты делал лучшее, что мог, с теми знаниями и ресурсами, которые у тебя были тогда</li><li>Не изолируй себя — одиночество усиливает вину</li><li>Обратись за профессиональной помощью: терапия, направленная на работу с виной при ПТСР, очень эффективна</li></ul><br><strong>Как не навредить себе и другим:</strong><ul><li>Не употребляй алкоголь или психоактивные вещества, чтобы заглушить чувство вины — это усугубит ситуацию</li><li>Если мысли о самоповреждении появляются — немедленно позвони на линию поддержки (см. раздел Контакты)</li><li>Не принимай важных решений в острый момент вины</li></ul>` },
+    { id: "intrusive", icon: "psychology", title: "Навязчивые мысли", content: `<p>Навязчивые мысли — это мысли, образы или воспоминания, которые вторгаются в сознание помимо твоей воли. При ПТСР они часто связаны с пережитым. Наличие навязчивых мыслей не означает, что ты хочешь того, о чём думаешь. Мозг зацикливается на угрозе — это механизм выживания, который застрял в режиме опасности.</p><br><strong>Советы и рекомендации:</strong><ul><li>Не борись с мыслями — наблюдай за ними как за облаками на небе. Борьба усиливает их</li><li>Скажи себе: "Это всего лишь мысль. Мысль — не действие и не реальность"</li><li>Используй технику заземления: назови 5 предметов вокруг тебя — это возвращает в настоящий момент</li><li>Веди дневник: записывай мысли, чтобы они "выходили" из головы на бумагу</li><li>Составь список отвлекающих занятий заранее и используй его в момент накатывания</li></ul><br><strong>Как не навредить себе и другим:</strong><ul><li>Если навязчивые мысли связаны с желанием причинить вред себе или другим — немедленно обратись за помощью</li><li>Не стыди себя за содержание мыслей — это симптом, а не твой характер</li></ul>` },
+    { id: "triggers", icon: "warning", title: "Триггеры", content: `<p>Триггер — это стимул (звук, запах, место, слово, ситуация), который напоминает о травме и вызывает острую реакцию: тревогу, флэшбэк, страх, оцепенение или злость. Триггер - это не слабость и не контроль над собой. Это автоматическая реакция нервной системы, которая научилась ассоциировать определённые сигналы с опасностью.</p><br><strong>Советы и рекомендации:</strong><ul><li>Составь свой личный список триггеров — знание о них помогает подготовиться</li><li>Когда чувствуешь нарастание реакции — остановись и сделай медленный глубокий выдох</li><li>Напоминай себе: "Я в безопасности прямо сейчас. То, что я чувствую — это эхо прошлого"</li><li>Расскажи доверенным людям о своих триггерах — они смогут помочь</li></ul><br><strong>Как не навредить себе и другим:</strong><ul><li>Не избегай всего подряд из-за триггеров — со временем это сужает жизнь</li><li>Не вступай в споры и конфликты сразу после сильного триггера — сначала успокойся</li><li>Планируй заранее выход из ситуаций, где триггеры неизбежны</li></ul>` },
+    { id: "anxiety", icon: "bolt", title: "Тревога", content: `<p>Тревога при ПТСР — это состояние постоянной готовности к угрозе. Тело и разум застряли в режиме опасности, даже когда реальной угрозы нет. Тревога — это нормальная реакция нервной системы на ненормальные события. При ПТСР эта система просто не выключается. Это не твоя вина и не слабость.</p><br><strong>Советы и рекомендации:</strong><ul><li>Дыхание 4-7-8: вдох через нос 4 секунды, задержка 7 секунд, выдох через рот 8 секунд — это физически снижает тревогу</li><li>Регулярная физическая активность — один из самых мощных способов снизить тревогу</li><li>Ограничь кофеин, энергетики и алкоголь — они физически усиливают тревогу</li><li>Соблюдай режим сна — недосыпание резко повышает уровень тревоги</li><li>Практикуй прогрессивную мышечную релаксацию (есть в разделе Упражнения)</li><li>Запиши тревожные мысли — часто на бумаге они выглядят менее пугающими</li></ul><br><strong>Как не навредить себе и другим:</strong><ul><li>Не избегай ситуаций только из-за тревоги — это временное облегчение, но долгосрочно усиливает проблему</li><li>Если тревога мешает нормально жить — обратись к специалисту</li></ul>` },
+    { id: "depression", icon: "cloud", title: "Депрессия", content: `<p>Депрессия при ПТСР — не слабость и не выбор. Это результат того, через что ты прошёл. Мозг после тяжёлого опыта физически изменяется, и это влияет на настроение. Депрессия лечится. Многие люди с ПТСР находили путь к лучшей жизни. Это не навсегда.</p><br><strong>Советы и рекомендации:</strong><ul><li>Старайся придерживаться распорядка дня, даже упрощённого</li><li>Движение меняет химию мозга — прогулка 10-15 минут реально помогает</li><li>Общение важно, даже если не хочется — не изолируй себя полностью</li><li>Делай хоть что-то, что раньше приносило удовольствие — даже если сейчас это не радует так же</li><li>Запиши три вещи, за которые можешь быть благодарен сегодня, даже самые маленькие</li></ul><br><strong>Как не навредить себе и другим:</strong><ul><li>Если появляются мысли о том, что лучше бы тебя не было — немедленно позвони на линию поддержки</li><li>Не оставайся один в тяжёлые моменты</li><li>Обратись за профессиональной помощью — депрессия хорошо поддаётся лечению</li></ul>` },
+    { id: "anger", icon: "flash_on", title: "Злость", content: `<p>Злость и раздражительность — одни из самых частых симптомов ПТСР. Нервная система перегружена и работает в режиме боевой готовности. Любая мелочь может стать последней каплей. Злость — это нормальная эмоция. Проблема не в самой злости, а в том, как она выражается. Ты не виноват в том, что злишься, но ты можешь учиться управлять тем, что с этим делаешь.</p><br><strong>Советы и рекомендации:</strong><ul><li>Когда чувствуешь нарастание — уйди из ситуации на несколько минут. Это не трусость, это мудрость</li><li>Техника паузы: посчитай до 10, прежде чем ответить. В 10 секундах много силы</li><li>Физическая нагрузка помогает "сжечь" адреналин — бег, отжимания, быстрая ходьба</li><li>Интенсивный физический контакт с чем-то безопасным: сжимай мяч-антистресс, мни глину</li><li>Расскажи близким: "Сейчас мне трудно. Мне нужно немного времени"</li><li>Веди дневник злости: когда, что произошло, что почувствовал — это помогает видеть паттерны</li></ul><br><strong>Как не навредить себе и другим:</strong><ul><li>Никогда не принимай важных решений в момент острой злости</li><li>Если злость выходит из-под контроля и ты боишься причинить вред — немедленно обратись за помощью</li><li>Не срывай злость на близких — это разрушает отношения, которые тебе нужны</li></ul>` }
+  ];
+
+  // упражнения (оригинал)
+  const exercisesData = [
+    { id: "pmr", name: "Прогрессивная мышечная релаксация", duration: "15 мин", steps: ["1. Найди удобное положение — сидя или лёжа. Закрой глаза.", "2. Сделай три медленных глубоких вдоха. Позволь телу начать расслабляться.", "3. Начни со ступней: напряги мышцы ног на 5 секунд, затем резко расслабь. Почувствуй разницу.", "4. Перейди к голеням: напряги на 5 секунд, расслабь.", "5. Бёдра и ягодицы: напряги на 5 секунд, расслабь.", "6. Живот: втяни на 5 секунд, расслабь.", "7. Руки: сожми кулаки на 5 секунд, расслабь.", "8. Плечи: подними к ушам на 5 секунд, опусти.", "9. Лицо: зажмурь глаза и стисни зубы на 5 секунд, расслабь.", "10. Теперь просто побудь в тишине 2-3 минуты, наблюдая за ощущением расслабленности в теле."] },
+    { id: "square", name: "Дыхание квадратом", duration: "5 мин", steps: ["1. Сядь удобно. Можно закрыть глаза.", "2. Вдох через нос — считай до 4.", "3. Задержи дыхание — считай до 4.", "4. Выдох через рот — считай до 4.", "5. Задержи дыхание — считай до 4.", "6. Повтори цикл 4-6 раз.", "7. После последнего выдоха — дыши естественно и замечай спокойствие в теле."] },
+    { id: "walk", name: "Осознанная прогулка", duration: "20 мин", steps: ["1. Выйди на улицу или найди место для прогулки.", "2. Начни идти медленнее, чем обычно.", "3. Почувствуй каждый шаг: как стопа отрывается от земли, переносится вперёд, приземляется.", "4. Замечай ощущения в ногах, в теле.", "5. Оглядись: что ты видишь? Что слышишь? Какие запахи?", "6. Когда мысли уводят — просто возвращай внимание к ощущению шагов.", "7. Иди так 15-20 минут. Ты не спешишь никуда — ты просто идёшь."] },
+    { id: "emotionWheel", name: "Колесо эмоций", duration: "10 мин", steps: ["1. Остановись на минуту. Сделай вдох.", "2. Спроси себя: что я чувствую прямо сейчас?", "3. Начни с базовой эмоции: злость, страх, грусть, радость, удивление, отвращение?", "4. Теперь попробуй найти более точное слово. Например, вместо 'злость' — 'разочарование', 'обида', 'раздражение'.", "5. Запиши эту эмоцию. Просто факт: 'Сейчас я чувствую... потому что...'", "6. Спроси себя: где в теле я ощущаю эту эмоцию? Грудь? Живот? Горло?", "7. Просто наблюдай за ощущением без оценки. Это чувство — не ты, оно приходит и уходит.", "8. Сделай глубокий выдох."] },
+    { id: "values", name: "Компас ценностей", duration: "20 мин", steps: ["1. Возьми лист бумаги. Напиши в центре: 'Что для меня важно в жизни?'", "2. Напиши 5-7 ценностей — не целей, а того, каким ты хочешь быть: честный, заботливый, смелый, свободный...", "3. Выбери одну ценность, которая сейчас кажется самой важной.", "4. Задай себе вопрос: как я живу эту ценность прямо сейчас? Соответствуют ли мои действия ей?", "5. Спроси: какой маленький шаг в сторону этой ценности я могу сделать сегодня?", "6. Запиши этот шаг. Сделай его сегодня, даже если он совсем маленький.", "7. Когда мысли снова запутают — возвращайся к своему компасу."] },
+    { id: "oneday", name: "Одно дело в день", duration: "10 мин", steps: ["1. Каждое утро (или вечером накануне) выбери ОДНО дело на день.", "2. Только одно. Не список — одно.", "3. Оно должно быть конкретным и выполнимым: 'Позвонить другу', 'Дойти до магазина', 'Помыть посуду'.", "4. Напиши его на бумаге или в телефоне. Сделай его своим приоритетом дня.", "5. Когда выполнишь — отметь галочкой или вычеркни.", "6. Это важно: ты выполнил задачу. Ты справился. Это победа.", "7. Если сделаешь больше одного — отлично. Но минимум — одно."] },
+    { id: "grounding", name: "Заземление 5-4-3-2-1", duration: "5 мин", steps: ["1. Остановись. Сделай глубокий вдох.", "2. ВИЖУ: найди и назови вслух 5 вещей, которые ты видишь прямо сейчас. Опиши их конкретно.", "3. СЛЫШУ: найди и назови 4 звука, которые ты слышишь прямо сейчас.", "4. ОЩУЩАЮ: найди и назови 3 физических ощущения — текстуру одежды, температуру воздуха, поверхность под ногами.", "5. НЮХАЮ: найди 2 запаха, которые ты чувствуешь прямо сейчас.", "6. ЧУВСТВУЮ ВКУС: назови 1 вкус, который ты сейчас ощущаешь.", "7. Сделай медленный выдох. Ты здесь. Ты в настоящем. Ты в безопасности."] },
+    { id: "gratitude", name: "Практика благодарности", duration: "10 мин", steps: ["1. Возьми блокнот или открой заметки.", "2. Вспомни сегодняшний день — от пробуждения до этого момента.", "3. Напиши три вещи, за которые ты можешь быть благодарен сегодня. Пусть они будут маленькими.", "4. Примеры: 'Я съел горячую еду', 'Кто-то улыбнулся мне', 'На улице было солнце'.", "5. Для каждой вещи напиши одно предложение — почему это важно или что ты почувствовал.", "6. Не ищи грандиозных событий. Маленькие моменты — тоже ценны.", "7. Перечитай написанное. Позволь этому ощущению побыть с тобой минуту.", "8. Попробуй делать это каждый вечер — со временем мозг начнёт сам замечать хорошее."] }
+  ];
+
+  let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+  let streak = parseInt(localStorage.getItem('exerciseStreak')) || 0;
+  let lastDate = localStorage.getItem('lastExerciseDate') || '';
+  let diaryEntries = JSON.parse(localStorage.getItem('diaryEntries')) || [];
+  let todayCompleted = JSON.parse(localStorage.getItem('todayCompleted')) || [];
+
+  const emotionsList = [{ icon: "😔", label: "Грусть" }, { icon: "😰", label: "Тревога" }, { icon: "😤", label: "Злость" }, { icon: "😶", label: "Оцепенение" }, { icon: "😌", label: "Спокойствие" }, { icon: "🙂", label: "Надежда" }];
+  let selectedEmotion = "";
+
+  function updateTodayCounter() {
+    const todayStr = new Date().toDateString();
+    const completedToday = todayCompleted.filter(entry => entry.date === todayStr).length;
+    document.getElementById('todayCounter').innerHTML = `📋 Сегодня: ${completedToday}/${exercisesData.length}`;
+  }
+
+  function updateStreakAndReward() {
+    const streakElem = document.getElementById('streakText');
+    const rewardDiv = document.getElementById('rewardMessage');
+    if (streakElem) streakElem.innerHTML = `🔥 Серия: ${streak} ${getDeclension(streak)}`;
+    if (streak >= 2) rewardDiv.innerHTML = `✨ Ты молодец! Ты заботишься о себе уже ${streak} ${getDeclension(streak)} подряд. Продолжай.`;
+    else rewardDiv.innerHTML = '';
+    updateTodayCounter();
+  }
+
+  function getDeclension(days) {
+    if (days % 10 === 1 && days % 100 !== 11) return "день";
+    if ([2,3,4].includes(days % 10) && ![12,13,14].includes(days % 100)) return "дня";
+    return "дней";
+  }
+
+  function markExerciseDone(exName) {
+    const today = new Date().toDateString();
+    const todayStr = today;
+    if (!todayCompleted.some(entry => entry.date === todayStr && entry.exercise === exName)) {
+      todayCompleted.push({ date: todayStr, exercise: exName });
+      localStorage.setItem('todayCompleted', JSON.stringify(todayCompleted));
+    }
+    if (lastDate !== todayStr) {
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+      if (lastDate === yesterday.toDateString()) streak++;
+      else streak = 1;
+      lastDate = todayStr;
+      localStorage.setItem('exerciseStreak', streak);
+      localStorage.setItem('lastExerciseDate', lastDate);
+    }
+    updateStreakAndReward();
+  }
+
+  function toggleFavorite(exName) {
+    if (favorites.includes(exName)) favorites = favorites.filter(f => f !== exName);
+    else favorites.push(exName);
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+    renderFavoritesUI();
+    renderExercises();
+  }
+
+  function renderFavoritesUI() {
+    const container = document.getElementById('favoritesContainer');
+    if (!container) return;
+    if (favorites.length === 0) { container.innerHTML = '<div style="background:#f1f5f9; border-radius:40px; padding: 10px 18px; font-size:14px;">⭐ Добавь упражнения в избранное</div>'; return; }
+    container.innerHTML = favorites.map(name => `<div class="fav-tag">${name} <button class="remove-fav" data-name="${name.replace(/"/g, '&quot;')}">✕</button></div>`).join('');
+    document.querySelectorAll('.remove-fav').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); toggleFavorite(btn.getAttribute('data-name')); }));
+  }
+
+  function renderExercises() {
+    const container = document.getElementById('exercisesList');
+    const todayStr = new Date().toDateString();
+    container.innerHTML = exercisesData.map(ex => {
+      const isFav = favorites.includes(ex.name);
+      const isCompletedToday = todayCompleted.some(entry => entry.date === todayStr && entry.exercise === ex.name);
+      return `<div class="exercise-card"><div class="exercise-title"><span class="material-symbols-outlined">fitness_center</span> ${ex.name} <span class="badge-time">⏱ ${ex.duration}</span></div>
+      <ul class="exercise-steps">${ex.steps.map(step => `<li>${step}</li>`).join('')}</ul>
+      <div class="action-buttons"><button class="fav-btn ${isFav ? 'active' : ''}" data-name="${ex.name.replace(/"/g, '&quot;')}">${isFav ? '★ В избранном' : '☆ В избранное'}</button>
+      <button class="complete-exercise-btn ${isCompletedToday ? 'disabled' : ''}" data-name="${ex.name}" ${isCompletedToday ? 'disabled' : ''}>${isCompletedToday ? '✅ Выполнено сегодня' : '✅ Выполнено'}</button></div></div>`;
+    }).join('');
+    document.querySelectorAll('.fav-btn').forEach(btn => btn.addEventListener('click', () => toggleFavorite(btn.getAttribute('data-name'))));
+    document.querySelectorAll('.complete-exercise-btn:not(.disabled)').forEach(btn => btn.addEventListener('click', () => { markExerciseDone(btn.getAttribute('data-name')); renderExercises(); renderFavoritesUI(); updateTodayCounter(); updateStreakAndReward(); }));
+  }
+
+  function renderSymptomsCards() {
+    const grid = document.getElementById('symptomsGrid');
+    if (!grid) return;
+    grid.innerHTML = symptomsData.map(sym => `
+      <div class="symptom-card" data-id="${sym.id}">
+        <div class="symptom-header">
+          <span class="material-symbols-outlined">${sym.icon}</span> ${sym.title}
+        </div>
+        <div class="symptom-content">${sym.content}</div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.symptom-card').forEach(card => {
+      const header = card.querySelector('.symptom-header');
+      header.addEventListener('click', () => card.classList.toggle('open'));
+    });
+  }
+
+  function renderEmotionSelector() {
+    const container = document.getElementById('emotionSelector');
+    if (!container) return;
+    container.innerHTML = emotionsList.map(em => `<div class="emotion-chip ${selectedEmotion === em.label ? 'selected' : ''}" data-emotion="${em.label}">${em.icon} ${em.label}</div>`).join('');
+    document.querySelectorAll('.emotion-chip').forEach(chip => chip.addEventListener('click', () => { selectedEmotion = chip.getAttribute('data-emotion'); renderEmotionSelector(); }));
+  }
+
+  function renderDiaryEntries() {
+    const div = document.getElementById('entriesList');
+    if (!div) return;
+    if (diaryEntries.length === 0) { div.innerHTML = '<div style="color:#94a3b8;">Нет записей. Начни вести дневник 📘</div>'; return; }
+    div.innerHTML = diaryEntries.slice().reverse().map((entry, idx) => `<div class="entry-item" data-idx="${idx}"><div class="entry-date"><span class="material-symbols-outlined" style="font-size:16px;">calendar_month</span> ${entry.date}</div>
+      <div style="margin-bottom:6px;">${entry.emotion ? `😊 Эмоция: ${entry.emotion}` : '🧘 Без эмоции'}</div>
+      <div>${entry.text.substring(0, 150)}${entry.text.length > 150 ? '...' : ''}</div>
+      <button class="delete-entry" data-date="${entry.date}" data-textid="${entry.text.substring(0,20)}">🗑️</button></div>`).join('');
+    document.querySelectorAll('.delete-entry').forEach(btn => btn.addEventListener('click', (e) => { 
+      const dateText = btn.getAttribute('data-date');
+      const shortText = btn.getAttribute('data-textid');
+      const newEntries = diaryEntries.filter(e => !(e.date === dateText && e.text.startsWith(shortText)));
+      diaryEntries = newEntries;
+      localStorage.setItem('diaryEntries', JSON.stringify(diaryEntries));
+      renderDiaryEntries();
+    }));
+  }
+
+  function saveDiary() {
+    const text = document.getElementById('diaryText').value.trim();
+    if (!text && !selectedEmotion) { document.getElementById('diaryMessage').innerHTML = '❓ Напиши хотя бы пару слов о дне.'; return; }
+    const now = new Date();
+    const formatted = `${now.toLocaleDateString('ru-RU')} ${now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}`;
+    diaryEntries.unshift({ date: formatted, text: text || "(без текста)", emotion: selectedEmotion || "не указана" });
+    localStorage.setItem('diaryEntries', JSON.stringify(diaryEntries));
+    document.getElementById('diaryMessage').innerHTML = '✅ Запись сохранена!';
+    document.getElementById('diaryText').value = '';
+    selectedEmotion = "";
+    renderEmotionSelector();
+    renderDiaryEntries();
+    localStorage.setItem('lastDraft', '');
+  }
+
+  function initTabs() {
+    const btns = document.querySelectorAll('.nav-item');
+    const sections = {
+      mainSection: document.getElementById('mainSection'),
+      exercisesSection: document.getElementById('exercisesSection'),
+      contactsSection: document.getElementById('contactsSection')
+    };
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(sections).forEach(s => s.classList.remove('active'));
+      sections[btn.dataset.tab].classList.add('active');
+    }));
+  }
+
+  document.getElementById('saveDiaryBtn')?.addEventListener('click', saveDiary);
+  document.getElementById('diaryText')?.addEventListener('input', (e) => localStorage.setItem('lastDraft', e.target.value));
+  if (localStorage.getItem('lastDraft')) document.getElementById('diaryText').value = localStorage.getItem('lastDraft');
+
+  renderSymptomsCards();
+  renderEmotionSelector();
+  renderDiaryEntries();
+  renderExercises();
+  renderFavoritesUI();
+  updateStreakAndReward();
+  initTabs();
+</script>
+</body>
+</html>
